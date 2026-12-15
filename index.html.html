@@ -1,36 +1,35 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
+  <!-- Metadados essenciais para responsividade e codificação em Português (Brasil) -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Planilha Raio-X Financeiro do Empreendedor — Fluxo de Caixa, DRE e Metas em R$</title>
+  <meta
+    name="description"
+    content="Controle financeiro simples e direto para empreendedores em R$. Registre lançamentos diários e acompanhe fluxo de caixa, DRE mensal, metas, KPIs e gráficos automáticos com proteção de fórmulas."
+  />
 
-  <!-- Fonte Inter -->
+  <!-- Fonte Inter via Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- Chart.js via CDN para os gráficos do Dashboard Executivo -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
   <script>
-    // Configuração do tema Tailwind
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              200: '#a7f3d0',
-              600: '#059669',
-              700: '#047857',
-              800: '#065f46',
-              900: '#064e3b',
-            }
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
           }
         }
       }
@@ -38,83 +37,105 @@
   </script>
 
   <style>
-    /* Estilos complementares para tipografia, rolagem e feedback visual */
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-
     .card-surface {
-      background-color: #ffffff;
+      background: #ffffff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.1);
+      box-shadow: 0 10px 30px -15px rgba(15, 23, 42, 0.08);
     }
   </style>
 </head>
-<body class="antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
 
-  <!-- Barra Superior de Status e Acesso Rápido à Configuração -->
-  <div class="bg-slate-900 text-slate-200 border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-      <div class="flex items-center gap-2 min-w-0">
+  <!-- Barra de Status do Checkout e Pré-Lançamento -->
+  <div id="top-status-bar" class="bg-slate-900 text-slate-100 text-xs sm:text-sm py-2.5 px-4 border-b border-slate-800">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div class="flex items-center gap-2">
         <span id="status-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-        <span id="top-status-text" class="truncate text-slate-300">
+        <span id="top-status-text">
           Modo pré-lançamento ativo: os botões de compra usam uma seção de reserva na própria página até você salvar seu link real.
         </span>
       </div>
-      <a
-        href="#painel-configuracao"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium border border-slate-700 transition shrink-0"
-      >
-        <span>Configurar Link / Preço / E-mail</span>
-      </a>
+      <div class="flex items-center gap-4 shrink-0">
+        <button
+          type="button"
+          data-open-config-modal
+          class="text-emerald-300 hover:text-emerald-200 font-semibold underline underline-offset-2 cursor-pointer"
+        >
+          Configurar link/preço
+        </button>
+        <a href="#painel-configuracao" class="text-slate-300 hover:text-white font-medium underline underline-offset-2">
+          Painel
+        </a>
+      </div>
     </div>
   </div>
 
-  <!-- Cabeçalho Principal -->
-  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#" class="font-bold text-slate-900 tracking-tight text-sm sm:text-base flex items-center gap-2.5 min-w-0">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-sm shrink-0">RX</span>
-        <span class="truncate">Raio-X Financeiro</span>
+  <!-- Cabeçalho de Navegação -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-2.5 font-bold text-slate-900 text-sm sm:text-base min-w-0">
+        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+          R$
+        </span>
+        <span class="truncate">Planilha Raio-X Financeiro</span>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
-        <a href="#painel-configuracao" class="hover:text-emerald-700 transition">Configuração Rápida</a>
-        <a href="#estrutura-planilha" class="hover:text-emerald-700 transition">5 Abas e Recursos</a>
+      <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600">
+        <a href="#previa-planilha" class="hover:text-emerald-700 transition">Prévia e Simulador</a>
+        <a href="#painel-configuracao" class="hover:text-emerald-700 transition">Configuração</a>
+        <a href="#estrutura-planilha" class="hover:text-emerald-700 transition">5 Abas</a>
         <a href="#transparencia" class="hover:text-emerald-700 transition">Transparência</a>
-        <a href="#hospedagem-gratuita" class="hover:text-emerald-700 transition">Hospedagem Gratuita</a>
+        <a href="#hospedagem-gratuita" class="hover:text-emerald-700 transition">Publicação</a>
       </nav>
 
-      <a
-        href="#comprar-agora"
-        data-buy-link
-        class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition shrink-0"
-      >
-        <span>Comprar — <strong data-price-display>R$ 47,00</strong></span>
-      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          data-open-config-modal
+          class="hidden sm:inline-flex items-center justify-center px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-300 transition cursor-pointer"
+        >
+          Ajustar Link
+        </button>
+        <a
+          href="https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/copy"
+          data-sheet-copy-link
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden md:inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm border border-slate-300 transition"
+        >
+          Fazer Cópia
+        </a>
+        <a
+          href="#comprar-agora"
+          data-buy-link
+          class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition"
+        >
+          <span>Comprar — <strong data-price-display>R$ 19,90</strong></span>
+        </a>
+      </div>
     </div>
   </header>
 
   <!-- Hero Section -->
-  <section class="bg-gradient-to-b from-white via-emerald-50/40 to-slate-50 pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-slate-200/80">
+  <section class="relative overflow-hidden bg-gradient-to-b from-emerald-50/70 via-white to-slate-50 pt-12 pb-16 sm:pt-16 sm:pb-20 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
-        <!-- Coluna Principal -->
-        <div class="lg:col-span-7 space-y-5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold">
-            <span>Produto Digital • Controle Financeiro em R$</span>
+        <!-- Coluna Esquerda: Proposta de Valor -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 text-xs sm:text-sm font-semibold">
+            <span>Produto Digital • Google Sheets em Reais (R$)</span>
           </div>
 
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
             Planilha Raio-X Financeiro do Empreendedor — Fluxo de Caixa, DRE e Metas em R$
           </h1>
 
           <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-            Organize os lançamentos diários do seu negócio, acompanhe fluxo de caixa, DRE mensal com <strong>SOMASES</strong>, metas mensais, <strong>5 KPIs</strong> e <strong>4 gráficos</strong> em uma planilha com estrutura e fórmulas protegidas, 24 lançamentos de exemplo em 2026 e contato direto para alterações estruturais.
+            Controle financeiro simples e direto para empreendedores em R$. Registre lançamentos diários e acompanhe fluxo de caixa, DRE mensal, metas, KPIs e gráficos automáticos com facilidade. Fórmula e estrutura protegidas para evitar quebras acidentais; alterações sob consulta pelo e-mail <a href="mailto:saldasvariedades@gmail.com" data-contact-email-link class="font-semibold text-emerald-700 underline"><span data-contact-email>saldasvariedades@gmail.com</span></a>.
           </p>
 
           <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 pt-2">
@@ -123,71 +144,104 @@
               data-buy-link
               class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/20 transition text-center"
             >
-              <span>Quero Minha Planilha — <span data-price-display>R$ 47,00</span></span>
+              <span>Quero Minha Planilha — <span data-price-display>R$ 19,90</span></span>
             </a>
 
             <a
-              href="#painel-configuracao"
+              href="https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/copy"
+              data-sheet-copy-link
+              target="_blank"
+              rel="noopener noreferrer"
               class="inline-flex items-center justify-center px-5 py-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm sm:text-base border border-slate-300 transition text-center"
             >
-              Configurar link antes/depois de publicar
+              Fazer Cópia da Planilha
             </a>
+
+            <button
+              type="button"
+              data-open-config-modal
+              class="inline-flex items-center justify-center px-4 py-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-200 transition text-center cursor-pointer"
+            >
+              Configurar Link / Preço
+            </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-200/80 text-xs sm:text-sm text-slate-700">
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
-              <span><strong>5 abas</strong> integradas em R$</span>
+              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0">✓</span>
+              <span>5 abas com somas SOMASES</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
-              <span><strong>5 KPIs</strong> + <strong>4 gráficos</strong></span>
+              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0">✓</span>
+              <span>5 KPIs e 4 gráficos automáticos</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
-              <span><strong>24 exemplos</strong> de 2026</span>
+              <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0">✓</span>
+              <span>Fórmulas e estrutura protegidas</span>
             </div>
           </div>
         </div>
 
-        <!-- Cartão de Resumo Honestos -->
+        <!-- Coluna Direita: Resumo Visual do Produto -->
         <div class="lg:col-span-5">
           <div class="card-surface rounded-2xl p-6 sm:p-7 space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Entrega do Produto</p>
-                <h2 class="text-lg font-bold text-slate-900 mt-0.5">O que você encontra na planilha</h2>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Visão Geral do Produto</span>
+                <h2 class="text-xl font-extrabold text-slate-900 mt-1">O que vai na planilha</h2>
               </div>
-              <span class="text-xl font-extrabold text-slate-900" data-price-display>R$ 47,00</span>
+              <div class="text-right shrink-0">
+                <span class="block text-xs text-slate-500">Valor</span>
+                <span class="text-2xl font-extrabold text-emerald-700" data-price-display>R$ 19,90</span>
+              </div>
             </div>
 
             <ul class="space-y-3 text-sm text-slate-700">
-              <li class="flex items-start gap-2.5">
-                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                <span><strong>5 abas estruturadas:</strong> Comece Aqui, Configurações e Categorias, Lançamentos Diários, Fluxo de Caixa Mensal (DRE) e Dashboard Executivo.</span>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-md bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                <span><strong>Comece Aqui:</strong> instruções de uso, legenda visual e contato <span data-contact-email class="font-medium">saldasvariedades@gmail.com</span>.</span>
               </li>
-              <li class="flex items-start gap-2.5">
-                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                <span><strong>24 lançamentos de exemplo em 2026</strong> para você entender o fluxo de entradas, saídas e metas logo ao abrir.</span>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-md bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                <span><strong>Configurações e Categorias:</strong> categorias e metas mensais de Jan a Dez (R$ 15.000 a R$ 35.000).</span>
               </li>
-              <li class="flex items-start gap-2.5">
-                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                <span><strong>Proteção de estrutura e fórmulas:</strong> campos de preenchimento ficam desbloqueados apenas onde você lança dados, evitando quebras acidentais.</span>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-md bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                <span><strong>Lançamentos Diários:</strong> 24 lançamentos de exemplo em 2026 prontos para testar e substituir.</span>
               </li>
-              <li class="flex items-start gap-2.5">
-                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-xs font-bold shrink-0">✓</span>
-                <span><strong>Alterações estruturais sob consulta</strong> diretamente pelo e-mail <a href="mailto:saldasvariedades@gmail.com" data-contact-email-link class="font-semibold text-emerald-700 underline"><span data-contact-email>saldasvariedades@gmail.com</span></a>.</span>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-md bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                <span><strong>Fluxo de Caixa Mensal (DRE):</strong> consolidação automática com fórmulas SOMASES.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-md bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
+                <span><strong>Dashboard Executivo:</strong> 5 KPIs anuais e 4 gráficos atualizados pelos lançamentos.</span>
               </li>
             </ul>
 
-            <div class="pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
               <a
-                href="#comprar-agora"
-                data-buy-link
-                class="w-full inline-flex items-center justify-center px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition"
+                href="https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/copy"
+                data-sheet-copy-link
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition text-center"
               >
-                <span>Prosseguir para Compra (<span data-price-display>R$ 47,00</span>)</span>
+                Fazer Cópia (/copy)
               </a>
+              <a
+                href="https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/edit"
+                id="btn-open-view-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold border border-slate-300 transition text-center"
+              >
+                Abrir Visualização (/edit)
+              </a>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600">
+              Alterações na estrutura ou fórmulas travadas: <strong class="text-slate-800" data-contact-email>saldasvariedades@gmail.com</strong>.
             </div>
           </div>
         </div>
@@ -196,47 +250,458 @@
     </div>
   </section>
 
-  <!-- Painel Rápido de Configuração (Link de Compra, Preço e E-mail + Parâmetros de URL) -->
-  <section id="painel-configuracao" class="py-14 sm:py-16 bg-white border-b border-slate-200">
+  <!-- Seção: Prévia e Simulador Interativo das 5 Abas -->
+  <section id="previa-planilha" class="py-16 sm:py-20 bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div class="space-y-2.5 max-w-3xl">
+          <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700">
+            Prévia Interativa • 5 Abas em R$
+          </p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Por que o Google Sheets não aparece direto num iframe comum — e como testar aqui
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            O Google Sheets frequentemente bloqueia a incorporação direta de links comuns de Drive/edição em <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">&lt;iframe&gt;</code> por políticas de segurança e autenticação de conta (ou quando o arquivo não foi publicado especificamente para embed via <em>Arquivo &gt; Compartilhar &gt; Publicar na Web &gt; Incorporar</em>). Por isso, o site não depende de um iframe bloqueado para mostrar a planilha: você pode abrir ou fazer cópia diretamente no Google Sheets pelos botões abaixo ou testar as 5 abas ao vivo no simulador interativo.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a
+            href="https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/copy"
+            data-sheet-copy-link
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition"
+          >
+            Abrir / Fazer Cópia da Planilha
+          </a>
+          <a
+            href="https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/edit"
+            id="btn-open-edit-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold border border-slate-300 transition"
+          >
+            Abrir link de visualização
+          </a>
+        </div>
+      </div>
+
+      <!-- Moldura Estilo Planilha -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <!-- Barra de Abas da Planilha -->
+        <div class="bg-slate-100 border-b border-slate-200 px-3 pt-3 flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Abas da planilha">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-sheet-tab="comece-aqui"
+            class="sheet-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 border-t border-x border-slate-200 cursor-pointer"
+          >
+            1. Comece Aqui
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-sheet-tab="configuracoes"
+            class="sheet-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer"
+          >
+            2. Configurações e Categorias
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-sheet-tab="lancamentos"
+            class="sheet-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer"
+          >
+            3. Lançamentos Diários
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-sheet-tab="dre"
+            class="sheet-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer"
+          >
+            4. Fluxo de Caixa Mensal (DRE)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-sheet-tab="dashboard"
+            class="sheet-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer"
+          >
+            5. Dashboard Executivo
+          </button>
+        </div>
+
+        <!-- Conteúdo das Abas -->
+        <div class="p-5 sm:p-7 bg-white space-y-6">
+
+          <!-- ABA 1: Comece Aqui -->
+          <div id="tab-panel-comece-aqui" data-tab-panel class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Aba 1 • Guia Rápido</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">Comece Aqui — Passo a Passo e Áreas Protegidas</h3>
+              </div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">
+                Fórmulas e estrutura protegidas
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+                <p class="font-bold text-slate-900">1. Categorias e Metas Mensais</p>
+                <p class="text-slate-600">Na aba <em>Configurações e Categorias</em>, ajuste categorias e metas mensais de Jan a Dez (R$ 15.000 a R$ 35.000).</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+                <p class="font-bold text-slate-900">2. Lançamentos Diários (2026)</p>
+                <p class="text-slate-600">Na aba <em>Lançamentos Diários</em>, preencha os campos liberados. Há 24 exemplos de 2026 carregados no simulador.</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+                <p class="font-bold text-slate-900">3. DRE (SOMASES) e Dashboard</p>
+                <p class="text-slate-600">O DRE e o Dashboard Executivo permanecem protegidos e atualizam automaticamente os totais, KPIs e gráficos.</p>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+              <div class="text-slate-700">
+                <strong>Precisa de alteração estrutural ou suporte?</strong> Fale diretamente pelo e-mail <a href="mailto:saldasvariedades@gmail.com" data-contact-email-link class="font-bold text-emerald-800 underline"><span data-contact-email>saldasvariedades@gmail.com</span></a>.
+              </div>
+              <button
+                type="button"
+                data-jump-tab="lancamentos"
+                class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shrink-0 cursor-pointer"
+              >
+                Abrir Lançamentos Diários →
+              </button>
+            </div>
+          </div>
+
+          <!-- ABA 2: Configurações e Categorias -->
+          <div id="tab-panel-configuracoes" data-tab-panel class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Aba 2 • Parâmetros e Metas</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">Configurações e Categorias — Metas Mensais (Jan–Dez)</h3>
+              </div>
+              <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
+                Altere as metas mensais para testar o impacto
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/70">
+                <h4 class="font-bold text-slate-900 text-sm">Categorias de Receita</h4>
+                <ul id="sim-recipe-categories" class="space-y-1.5 text-sm text-slate-700"></ul>
+                <hr class="border-slate-200" />
+                <h4 class="font-bold text-slate-900 text-sm">Categorias de Despesa / Saída</h4>
+                <ul id="sim-expense-categories" class="space-y-1.5 text-sm text-slate-700"></ul>
+              </div>
+
+              <div class="lg:col-span-2 rounded-xl border border-slate-200 overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead class="bg-slate-100 text-slate-800 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3 font-bold">Mês (2026)</th>
+                      <th class="py-2.5 px-3 font-bold">Meta Mensal (R$)</th>
+                      <th class="py-2.5 px-3 font-bold">Realizado Receitas (R$)</th>
+                      <th class="py-2.5 px-3 font-bold">% Atingido</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sim-goals-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 3: Lançamentos Diários -->
+          <div id="tab-panel-lancamentos" data-tab-panel class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Aba 3 • Movimentação Diária</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">Lançamentos Diários (24 Exemplos em 2026)</h3>
+              </div>
+              <div class="text-xs font-semibold text-slate-600">
+                Lançamentos ativos: <strong id="sim-tx-count" class="text-slate-900">24</strong>
+              </div>
+            </div>
+
+            <!-- Formulário para Adicionar Lançamento -->
+            <form id="sim-add-tx-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
+              <div>
+                <label for="sim-tx-date" class="block text-xs font-bold text-slate-700 mb-1">Data</label>
+                <input
+                  type="date"
+                  id="sim-tx-date"
+                  value="2026-06-15"
+                  required
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label for="sim-tx-type" class="block text-xs font-bold text-slate-700 mb-1">Tipo</label>
+                <select
+                  id="sim-tx-type"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm text-slate-900"
+                >
+                  <option value="Entrada">Entrada</option>
+                  <option value="Saída">Saída</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="sim-tx-category" class="block text-xs font-bold text-slate-700 mb-1">Categoria</label>
+                <select
+                  id="sim-tx-category"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm text-slate-900"
+                ></select>
+              </div>
+
+              <div>
+                <label for="sim-tx-desc" class="block text-xs font-bold text-slate-700 mb-1">Descrição</label>
+                <input
+                  type="text"
+                  id="sim-tx-desc"
+                  placeholder="Ex.: Venda à vista"
+                  required
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label for="sim-tx-amount" class="block text-xs font-bold text-slate-700 mb-1">Valor (R$)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  id="sim-tx-amount"
+                  placeholder="1200.00"
+                  required
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm text-slate-900"
+                />
+              </div>
+
+              <div class="flex items-end">
+                <button
+                  type="submit"
+                  class="w-full px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+                >
+                  + Adicionar
+                </button>
+              </div>
+            </form>
+
+            <!-- Tabela de Lançamentos -->
+            <div class="rounded-xl border border-slate-200 overflow-x-auto max-h-96 overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-slate-100 text-slate-800 border-b border-slate-200 sticky top-0">
+                  <tr>
+                    <th class="py-2.5 px-3 font-bold">#</th>
+                    <th class="py-2.5 px-3 font-bold">Data</th>
+                    <th class="py-2.5 px-3 font-bold">Mês</th>
+                    <th class="py-2.5 px-3 font-bold">Tipo</th>
+                    <th class="py-2.5 px-3 font-bold">Categoria</th>
+                    <th class="py-2.5 px-3 font-bold">Descrição</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Valor (R$)</th>
+                    <th class="py-2.5 px-3 font-bold text-center">Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="sim-tx-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ABA 4: Fluxo de Caixa Mensal (DRE) -->
+          <div id="tab-panel-dre" data-tab-panel class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Aba 4 • Consolidado com SOMASES</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">Fluxo de Caixa Mensal (DRE)</h3>
+              </div>
+              <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                Protegida contra edição direta na planilha
+              </span>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-slate-900 text-white">
+                  <tr>
+                    <th class="py-3 px-3 font-bold">Mês</th>
+                    <th class="py-3 px-3 font-bold text-right">Receitas (R$)</th>
+                    <th class="py-3 px-3 font-bold text-right">Despesas/Saídas (R$)</th>
+                    <th class="py-3 px-3 font-bold text-right">Resultado Líquido (R$)</th>
+                    <th class="py-3 px-3 font-bold text-right">Meta Mensal (R$)</th>
+                    <th class="py-3 px-3 font-bold text-right">Diferença vs. Meta (R$)</th>
+                  </tr>
+                </thead>
+                <tbody id="sim-dre-tbody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="sim-dre-tfoot" class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- ABA 5: Dashboard Executivo -->
+          <div id="tab-panel-dashboard" data-tab-panel class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Aba 5 • KPIs e Gráficos</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">Dashboard Executivo — 5 KPIs e 4 Gráficos</h3>
+              </div>
+              <span class="text-xs font-semibold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
+                Atualizado automaticamente pelos lançamentos
+              </span>
+            </div>
+
+            <!-- 5 KPIs Anuais -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">KPI 1 • Receitas Totais</p>
+                <p id="kpi-receitas" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">R$ 0,00</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">KPI 2 • Despesas Totais</p>
+                <p id="kpi-despesas" class="text-lg sm:text-xl font-extrabold text-rose-700 mt-1">R$ 0,00</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">KPI 3 • Resultado Líquido</p>
+                <p id="kpi-resultado" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">R$ 0,00</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">KPI 4 • Margem Líquida</p>
+                <p id="kpi-margem" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">0,0%</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">KPI 5 • Ticket Médio (Entradas)</p>
+                <p id="kpi-ticket" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">R$ 0,00</p>
+              </div>
+            </div>
+
+            <!-- 4 Gráficos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="rounded-xl border border-slate-200 p-4 bg-white">
+                <h4 class="text-sm font-bold text-slate-900 mb-3">Gráfico 1 • Receitas vs. Despesas (Jan–Dez)</h4>
+                <div class="h-60">
+                  <canvas id="chart-rev-exp"></canvas>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 p-4 bg-white">
+                <h4 class="text-sm font-bold text-slate-900 mb-3">Gráfico 2 • Meta Mensal vs. Receitas (Jan–Dez)</h4>
+                <div class="h-60">
+                  <canvas id="chart-goal-rev"></canvas>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 p-4 bg-white">
+                <h4 class="text-sm font-bold text-slate-900 mb-3">Gráfico 3 • Resultado Líquido Mensal (R$)</h4>
+                <div class="h-60">
+                  <canvas id="chart-net-result"></canvas>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 p-4 bg-white">
+                <h4 class="text-sm font-bold text-slate-900 mb-3">Gráfico 4 • Distribuição de Saídas por Categoria</h4>
+                <div class="h-60">
+                  <canvas id="chart-exp-cat"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incorporação Opcional via iframe -->
+          <div class="pt-4 border-t border-slate-200 space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Teste opcional de incorporação externa (iframe)</h4>
+              <p class="text-xs text-slate-500">
+                Se você publicar a planilha na Web especificamente para incorporação (<em>Arquivo &gt; Compartilhar &gt; Publicar na Web &gt; Incorporar</em>), cole a URL compatível abaixo para testar:
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="url"
+                id="input-embed-url"
+                placeholder="https://docs.google.com/spreadsheets/d/e/.../pubhtml?widget=true&headers=false"
+                class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <button
+                type="button"
+                id="btn-load-embed"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold cursor-pointer shrink-0"
+              >
+                Carregar iframe
+              </button>
+              <button
+                type="button"
+                id="btn-clear-embed"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold border border-slate-300 cursor-pointer shrink-0"
+              >
+                Ocultar iframe
+              </button>
+            </div>
+            <div id="optional-embed-container" class="hidden rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+              <iframe
+                id="optional-sheet-iframe"
+                title="Incorporação externa da planilha"
+                class="w-full h-96 border-0"
+                loading="lazy"
+              ></iframe>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Painel Rápido de Configuração (Link de Compra, Preço, E-mail e Link da Planilha) -->
+  <section id="painel-configuracao" class="py-14 sm:py-16 bg-slate-50 border-b border-slate-200">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="card-surface rounded-2xl p-6 sm:p-8 space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-slate-100 pb-5">
           <div class="space-y-1.5 max-w-2xl">
             <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">
-              Painel do Vendedor • Funciona Antes ou Depois de Publicar
+              Configuração Persistente (localStorage + URL)
             </span>
             <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">
-              Configure Link de Compra, Preço e E-mail na hora
+              Configure Link de Compra, Preço, E-mail e Link da Planilha
             </h2>
             <p class="text-sm text-slate-600 leading-relaxed">
-              Não precisa ter o link final de pagamento pronto para publicar esta página. Enquanto nenhum link externo for salvo, os botões de compra levam você à seção de reserva na própria página. Assim que tiver o link do checkout (ou quiser testar via URL), salve aqui ou use parâmetros na URL.
+              Salve seus dados diretamente no navegador (<code class="bg-slate-100 px-1 rounded">localStorage</code>) ou envie via parâmetros na URL (<code class="bg-slate-100 px-1 rounded">?checkout=...&amp;preco=...&amp;email=...&amp;planilha=...</code>).
             </p>
           </div>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1 lg:max-w-sm shrink-0">
-            <p class="font-bold text-slate-900">Parâmetros suportados na URL:</p>
-            <p class="font-mono break-all text-[11px] text-slate-600">
-              ?checkout=URL&amp;preco=VALOR&amp;email=EMAIL
-            </p>
-            <p class="text-slate-500">
-              Ex.: <span class="font-mono text-[11px]">?preco=R%24%2057%2C00&amp;email=saldasvariedades%40gmail.com</span>
-            </p>
+          <div class="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2 shrink-0">
+            <button
+              type="button"
+              data-open-config-modal
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              Abrir em Modal
+            </button>
           </div>
         </div>
 
-        <form id="quick-config-form" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <form id="quick-config-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           <div>
             <label for="input-checkout-url" class="block text-sm font-semibold text-slate-800 mb-1.5">
-              Link de Compra (opcional até gerar checkout)
+              Link de Compra (opcional)
             </label>
             <input
               type="text"
               id="input-checkout-url"
               placeholder="https://pay.sua-plataforma.com/..."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             />
             <p class="text-xs text-slate-500 mt-1">
-              Deixe em branco para usar a seção de reserva nesta página.
+              Em branco = reserva na própria página.
             </p>
           </div>
 
@@ -247,12 +712,12 @@
             <input
               type="text"
               id="input-price"
-              placeholder="R$ 47,00"
+              placeholder="R$ 19,90"
               required
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             />
             <p class="text-xs text-slate-500 mt-1">
-              Exibido nos botões e resumos de preço em R$.
+              Padrão: <span class="font-medium text-slate-700">R$ 19,90</span>.
             </p>
           </div>
 
@@ -265,26 +730,42 @@
               id="input-email"
               placeholder="saldasvariedades@gmail.com"
               required
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
             />
             <p class="text-xs text-slate-500 mt-1">
               Padrão: <span class="font-medium text-slate-700">saldasvariedades@gmail.com</span>
             </p>
           </div>
 
-          <div class="md:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div>
+            <label for="input-sheet-url" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Link da Planilha (Cópia)
+            </label>
+            <input
+              type="text"
+              id="input-sheet-url"
+              placeholder="https://docs.google.com/spreadsheets/d/.../copy"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            />
+            <p class="text-xs text-slate-500 mt-1">
+              Link direto de cópia (<code class="bg-slate-100 px-1 rounded">/copy</code>).
+            </p>
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-1">
             <div class="flex flex-wrap items-center gap-3">
               <button
                 type="submit"
                 class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
               >
-                Salvar configurações na hora
+                Salvar configurações
               </button>
 
               <button
                 type="button"
                 id="btn-copy-share-url"
-                class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold border border-slate-300 transition cursor-pointer"
+                class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-sm font-semibold border border-slate-300 transition cursor-pointer"
               >
                 Copiar URL com parâmetros
               </button>
@@ -305,146 +786,115 @@
     </div>
   </section>
 
-  <!-- Seção Detalhada: 5 Abas, SOMASES, 5 KPIs, 4 Gráficos, 24 Exemplos em 2026 e Proteção -->
-  <section id="estrutura-planilha" class="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+  <!-- Seção Detalhada: 5 Abas e Proteção -->
+  <section id="estrutura-planilha" class="py-16 sm:py-20 bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
       <div class="max-w-3xl space-y-3">
-        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700">Detalhes Completos da Planilha</p>
+        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700">
+          Arquitetura Completa da Planilha
+        </p>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Como a planilha é organizada para facilitar o controle em R$
+          5 abas organizadas para rotina simples e estrutura protegida
         </h2>
-        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-          A planilha conta com <strong>5 abas</strong> pensadas para quem quer registrar o dia a dia sem perder tempo montando fórmulas, mantendo a estrutura protegida contra quebras acidentais.
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Você preenche categorias, metas e lançamentos diários; as consolidações com <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">SOMASES</code>, os 5 KPIs e os 4 gráficos atualizam automaticamente com proteção contra alterações acidentais.
         </p>
       </div>
 
-      <!-- Grade das 5 Abas -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div class="card-surface rounded-2xl p-6 space-y-2.5">
-          <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">Aba 1</span>
+        <article class="card-surface rounded-2xl p-6 space-y-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Aba 01</span>
           <h3 class="text-lg font-bold text-slate-900">Comece Aqui</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Guia inicial com instruções de uso, indicação das áreas editáveis e protegidas e contato direto (<span data-contact-email class="font-medium text-slate-800">saldasvariedades@gmail.com</span>) para solicitações de alterações estruturais.
+            Passo a passo inicial, legenda visual de células, aviso de proteção e contato direto <strong class="text-slate-800" data-contact-email>saldasvariedades@gmail.com</strong>.
           </p>
-        </div>
+        </article>
 
-        <div class="card-surface rounded-2xl p-6 space-y-2.5">
-          <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">Aba 2</span>
+        <article class="card-surface rounded-2xl p-6 space-y-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Aba 02</span>
           <h3 class="text-lg font-bold text-slate-900">Configurações e Categorias</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Espaço para organizar categorias e cadastrar suas <strong>metas mensais</strong>, permitindo comparar o planejado com o que foi realizado mês a mês em R$.
+            Categorias de receitas e saídas e metas mensais de Jan a Dez (R$ 15.000 a R$ 35.000) para acompanhar o ritmo do negócio.
           </p>
-        </div>
+        </article>
 
-        <div class="card-surface rounded-2xl p-6 space-y-2.5">
-          <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">Aba 3</span>
+        <article class="card-surface rounded-2xl p-6 space-y-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Aba 03</span>
           <h3 class="text-lg font-bold text-slate-900">Lançamentos Diários</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Tabela prática de lançamentos em R$ que já acompanha <strong>24 lançamentos de exemplo em 2026</strong> para você visualizar o funcionamento antes de inserir seus dados reais.
+            Registro diário com 24 lançamentos de exemplo em 2026 (vendas, serviços, fornecedores, pró-labore, aluguel, marketing e impostos).
           </p>
-        </div>
+        </article>
 
-        <div class="card-surface rounded-2xl p-6 space-y-2.5">
-          <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">Aba 4</span>
+        <article class="card-surface rounded-2xl p-6 space-y-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Aba 04</span>
           <h3 class="text-lg font-bold text-slate-900">Fluxo de Caixa Mensal (DRE)</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Apura automaticamente os valores mensais com fórmulas <strong>SOMASES</strong>, reunindo entradas, saídas, margens e comparativos com as metas definidas.
+            Consolidado mensal e anual via <code class="bg-slate-100 px-1 rounded">SOMASES</code> com receitas, despesas, resultado líquido e comparação com a meta.
           </p>
-        </div>
+        </article>
 
-        <div class="card-surface rounded-2xl p-6 space-y-2.5 md:col-span-2 lg:col-span-2">
-          <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800">Aba 5</span>
+        <article class="card-surface rounded-2xl p-6 space-y-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Aba 05</span>
           <h3 class="text-lg font-bold text-slate-900">Dashboard Executivo</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Painel visual consolidado com <strong>5 KPIs</strong> e <strong>4 gráficos</strong> alimentados automaticamente pelos lançamentos, ajudando você a enxergar a evolução financeira do negócio com mais clareza.
+            5 KPIs anuais e 4 gráficos (Receitas vs. Despesas, Meta vs. Receitas, Resultado Líquido e Saídas por Categoria).
           </p>
-        </div>
-      </div>
+        </article>
 
-      <!-- Proteção de Estrutura e Fórmulas + Contato -->
-      <div class="rounded-2xl bg-slate-900 text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-3xl">
-          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">
-            Proteção de Estrutura e Fórmulas
+        <article class="card-surface rounded-2xl p-6 space-y-2.5 bg-slate-50/70">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Proteção e Contato</span>
+          <h3 class="text-lg font-bold text-slate-900">Fórmulas e Estrutura Protegidas</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Áreas de cálculo e estrutura são protegidas para evitar quebras; alterações sob consulta pelo e-mail <strong class="text-slate-800" data-contact-email>saldasvariedades@gmail.com</strong>.
           </p>
-          <h3 class="text-xl sm:text-2xl font-bold">
-            Campos editáveis desbloqueados apenas onde você preenche
-          </h3>
-          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-            A estrutura da planilha e as fórmulas ficam protegidas contra alterações ou exclusões acidentais, deixando desbloqueados os campos onde o usuário preenche seus dados. Se precisar de alterações estruturais, fale diretamente pelo e-mail <a href="mailto:saldasvariedades@gmail.com" data-contact-email-link class="text-emerald-400 font-semibold underline hover:text-emerald-300"><span data-contact-email>saldasvariedades@gmail.com</span></a>.
-          </p>
-        </div>
-
-        <a
-          href="mailto:saldasvariedades@gmail.com"
-          data-contact-email-link
-          class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-semibold transition shrink-0"
-        >
-          <span>Solicitar alteração estrutural</span>
-        </a>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Seção Transparente: O que faz e o que não faz -->
-  <section id="transparencia" class="py-16 sm:py-20 bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-      <div class="max-w-3xl space-y-2">
-        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500">Sem Promessas Irreais</p>
+  <!-- Seção de Transparência -->
+  <section id="transparencia" class="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+      <div class="max-w-3xl space-y-2.5">
+        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700">
+          Transparência Sem Promessas Irreais
+        </p>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           O que a planilha faz e o que ela não faz
         </h2>
-        <p class="text-sm sm:text-base text-slate-600">
-          Para que você saiba exatamente o que está adquirindo, confira os limites reais da ferramenta:
-        </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-6 sm:p-7 space-y-4">
-          <h3 class="text-lg font-bold text-emerald-900">O que a planilha faz</h3>
-          <ul class="space-y-3 text-sm sm:text-base text-slate-700">
-            <li class="flex items-start gap-2.5">
-              <span class="text-emerald-700 font-bold mt-0.5">✓</span>
-              <span>Calcula somas mensais com <strong>SOMASES</strong>, consolida o fluxo de caixa mensal (DRE) e compara resultados com suas metas em R$.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-emerald-700 font-bold mt-0.5">✓</span>
-              <span>Atualiza <strong>5 KPIs</strong> e <strong>4 gráficos</strong> no Dashboard Executivo a partir dos lançamentos registrados.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-emerald-700 font-bold mt-0.5">✓</span>
-              <span>Entrega <strong>24 lançamentos de exemplo em 2026</strong> e mantém a estrutura/fórmulas protegidas, com campos editáveis desbloqueados apenas onde o usuário preenche.</span>
-            </li>
+        <div class="card-surface rounded-2xl p-6 sm:p-7 space-y-4">
+          <h3 class="text-lg font-bold text-emerald-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-sm font-extrabold flex items-center justify-center">✓</span>
+            <span>O que ela faz</span>
+          </h3>
+          <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+            <li>• Consolida lançamentos de receitas e saídas por mês e categoria usando somas automáticas (SOMASES).</li>
+            <li>• Exibe 5 KPIs anuais e 4 gráficos atualizados a partir dos registros lançados.</li>
+            <li>• Mantém fórmulas e estrutura protegidas contra alterações acidentais, com suporte e customizações sob consulta por <span data-contact-email class="font-medium">saldasvariedades@gmail.com</span>.</li>
           </ul>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-7 space-y-4">
-          <h3 class="text-lg font-bold text-slate-900">O que a planilha não faz</h3>
-          <ul class="space-y-3 text-sm sm:text-base text-slate-700">
-            <li class="flex items-start gap-2.5">
-              <span class="text-slate-500 font-bold mt-0.5">•</span>
-              <span><strong>Não substitui contador</strong> nem orientação contábil, fiscal ou tributária.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-slate-500 font-bold mt-0.5">•</span>
-              <span><strong>Não emite NF</strong> (notas fiscais) nem transmite obrigações fiscais.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-slate-500 font-bold mt-0.5">•</span>
-              <span><strong>Não importa extrato bancário automaticamente</strong>; as movimentações são lançadas pelo usuário.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-slate-500 font-bold mt-0.5">•</span>
-              <span><strong>Os resultados dependem da precisão dos lançamentos</strong> registrados — a planilha organiza e calcula os dados informados, não garantindo resultado financeiro automático.</span>
-            </li>
+        <div class="card-surface rounded-2xl p-6 sm:p-7 space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-sm font-extrabold flex items-center justify-center">i</span>
+            <span>O que ela não faz</span>
+          </h3>
+          <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+            <li>• Não garante lucro ou faturamento mínimo: os resultados dependem da gestão e da precisão dos seus lançamentos.</li>
+            <li>• Não substitui contador, consultoria tributária ou assessoria jurídica.</li>
+            <li>• Não importa extratos bancários automaticamente nem emite notas fiscais.</li>
           </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Seção de Compra / Reserva Antes do Link Definitivo -->
-  <section id="comprar-agora" class="py-16 sm:py-20 bg-slate-50 border-b border-slate-200">
+  <!-- Seção de Compra / Reserva Imediata -->
+  <section id="comprar-agora" class="py-16 sm:py-20 bg-white border-b border-slate-200">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
       <div class="rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 text-white p-8 sm:p-11 text-center shadow-xl space-y-5">
         <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-emerald-300">
@@ -454,18 +904,37 @@
           Fluxo de Caixa, DRE e Metas em R$
         </h2>
         <p class="text-emerald-100/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          5 abas, fórmulas com SOMASES, 5 KPIs, 4 gráficos, 24 lançamentos de exemplo em 2026 e proteção de estrutura/fórmulas.
+          5 abas, somas automáticas com SOMASES, 5 KPIs, 4 gráficos, 24 lançamentos de exemplo em 2026 e fórmulas/estrutura protegidas.
         </p>
 
         <div class="pt-1">
-          <div class="text-3xl sm:text-4xl font-extrabold text-white mb-4" data-price-display>R$ 47,00</div>
+          <div class="text-3xl sm:text-4xl font-extrabold text-white mb-3" data-price-display>R$ 19,90</div>
           <a
             href="#secao-reserva-checkout"
             id="main-cta-button"
             class="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base sm:text-lg shadow-lg transition"
           >
-            <span>Comprar Agora — <span data-price-display>R$ 47,00</span></span>
+            <span>Comprar Agora — <span data-price-display>R$ 19,90</span></span>
           </a>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/copy"
+            data-sheet-copy-link
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm border border-white/25 transition"
+          >
+            Fazer Cópia da Planilha (/copy)
+          </a>
+          <button
+            type="button"
+            data-open-config-modal
+            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-200 font-semibold text-xs sm:text-sm border border-white/20 transition cursor-pointer"
+          >
+            Configurar Link / Preço
+          </button>
         </div>
 
         <p id="cta-mode-caption" class="text-xs text-emerald-200/85">
@@ -474,71 +943,74 @@
       </div>
 
       <!-- Seção de Reserva / Atendimento Quando Ainda Não Há Link Externo Configurado -->
-      <div id="secao-reserva-checkout" class="card-surface rounded-2xl p-6 sm:p-7 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div id="secao-reserva-checkout" class="card-surface rounded-2xl p-6 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Seção de Reserva / Link em Preparação</span>
-            <h3 class="text-lg font-bold text-slate-900 mt-0.5">Como prosseguir antes do link definitivo de pagamento</h3>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Fluxo de Reserva Imediata</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">Reserve ou solicite o link de compra</h3>
           </div>
-          <span class="text-sm font-bold text-slate-900" data-price-display>R$ 47,00</span>
+          <span class="text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">
+            Valor: <span data-price-display>R$ 19,90</span>
+          </span>
         </div>
 
         <p id="reservation-status-copy" class="text-sm text-slate-600 leading-relaxed">
           Esta página já pode ser publicada e testada com o link dela mesmo antes de você gerar o link final de pagamento. Quando o checkout estiver pronto, basta inserir o link no <strong>Painel Rápido de Configuração</strong> acima (ou passar <code class="bg-slate-100 px-1 rounded">?checkout=URL</code> na URL) para os botões abrirem o checkout diretamente.
         </p>
 
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a
-            href="mailto:saldasvariedades@gmail.com?subject=Interesse%20-%20Planilha%20Raio-X%20Financeiro%20do%20Empreendedor"
-            data-contact-email-link
-            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
-          >
-            <span>Falar por e-mail (<span data-contact-email>saldasvariedades@gmail.com</span>)</span>
-          </a>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Solicitação por E-mail</p>
+            <p class="text-sm text-slate-700">
+              Envie mensagem para <a href="mailto:saldasvariedades@gmail.com?subject=Reserva%20%E2%80%94%20Planilha%20Raio-X%20Financeiro%20do%20Empreendedor" data-contact-email-link class="font-bold text-emerald-700 underline"><span data-contact-email>saldasvariedades@gmail.com</span></a> com o assunto <em>Reserva — Planilha Raio-X Financeiro do Empreendedor</em>.
+            </p>
+          </div>
 
-          <a
-            href="#painel-configuracao"
-            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-sm font-semibold border border-emerald-200 transition"
-          >
-            Ir para o painel de configuração
-          </a>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Link de Cópia da Planilha</p>
+            <p class="text-xs text-slate-600 break-all font-mono bg-white border border-slate-200 rounded-lg p-2.5">
+              https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/copy
+            </p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Guia Rápido de Hospedagem Gratuita -->
-  <section id="hospedagem-gratuita" class="py-16 sm:py-20 bg-white">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-      <div class="max-w-3xl space-y-2">
-        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700">Zero Custo de Servidor</p>
+  <!-- Seção de Hospedagem Gratuita e Publicação -->
+  <section id="hospedagem-gratuita" class="py-16 sm:py-20 bg-slate-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+      <div class="max-w-3xl space-y-2.5">
+        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-emerald-700">
+          Publicação Sem Custo de Hospedagem
+        </p>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Como publicar gratuitamente sem pagar hospedagem
+          Como publicar este arquivo index.html gratuitamente
         </h2>
-        <p class="text-sm sm:text-base text-slate-600">
-          Por ser uma página em arquivo HTML único, você pode colocá-la no ar gratuitamente em poucos minutos e já ter o link da página para testar ou divulgar:
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Este é um arquivo HTML único: você não precisa contratar servidor nem banco de dados para colocá-lo no ar.
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="card-surface rounded-2xl p-6 space-y-2">
-          <h3 class="text-lg font-bold text-slate-900">Netlify Drop</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            Abra o Netlify Drop no navegador, arraste a pasta que contém o arquivo <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code> para a área indicada e receba na hora um link público pronto para acessar.
-          </p>
-        </div>
-
-        <div class="card-surface rounded-2xl p-6 space-y-2">
+        <div class="card-surface rounded-2xl p-6 space-y-2.5">
           <h3 class="text-lg font-bold text-slate-900">GitHub Pages</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Crie um repositório gratuito no GitHub, envie o arquivo <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code> e ative o <strong>GitHub Pages</strong> nas configurações do repositório para publicar sem custo.
+            Envie o arquivo <code class="bg-slate-100 px-1 rounded">index.html</code> para um repositório público no GitHub e ative o Pages na branch <code class="bg-slate-100 px-1 rounded">main</code> (pasta <code class="bg-slate-100 px-1 rounded">/</code>).
           </p>
         </div>
 
-        <div class="card-surface rounded-2xl p-6 space-y-2">
+        <div class="card-surface rounded-2xl p-6 space-y-2.5">
+          <h3 class="text-lg font-bold text-slate-900">Netlify Drop</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Arraste a pasta contendo o <code class="bg-slate-100 px-1 rounded">index.html</code> para a área de deploy gratuito da Netlify e receba uma URL HTTPS na hora.
+          </p>
+        </div>
+
+        <div class="card-surface rounded-2xl p-6 space-y-2.5">
           <h3 class="text-lg font-bold text-slate-900">Vercel</h3>
           <p class="text-sm text-slate-600 leading-relaxed">
-            Entre na Vercel com conta gratuita, publique o arquivo ou repositório estático e obtenha um endereço HTTPS gratuito para abrir, testar e compartilhar.
+            Importe o repositório ou envie o projeto estático na Vercel para publicar sem custo mensal de hospedagem.
           </p>
         </div>
       </div>
@@ -546,53 +1018,263 @@
   </section>
 
   <!-- Rodapé -->
-  <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
-      <div class="space-y-1">
-        <p class="text-white font-semibold">Planilha Raio-X Financeiro do Empreendedor — Fluxo de Caixa, DRE e Metas em R$</p>
-        <p>
-          Contato e alterações estruturais sob consulta:
-          <a href="mailto:saldasvariedades@gmail.com" data-contact-email-link class="text-emerald-400 hover:underline">
-            <span data-contact-email>saldasvariedades@gmail.com</span>
-          </a>
+  <footer class="bg-slate-900 text-slate-300 py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div class="text-center sm:text-left space-y-1">
+        <p class="font-semibold text-white">Planilha Raio-X Financeiro do Empreendedor — Fluxo de Caixa, DRE e Metas em R$</p>
+        <p class="text-slate-400">
+          Contato, suporte e alterações estruturais: <a href="mailto:saldasvariedades@gmail.com" data-contact-email-link class="text-emerald-300 hover:underline"><span data-contact-email>saldasvariedades@gmail.com</span></a>
         </p>
       </div>
-      <div class="text-xs text-slate-500">
+      <p class="text-slate-400">
         © <span id="footer-year">2026</span> • Todos os direitos reservados.
-      </div>
+      </p>
     </div>
   </footer>
 
+  <!-- Modal de Configuração de Link, Preço, E-mail e Planilha -->
+  <div
+    id="config-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="config-modal-title"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Configuração Rápida</span>
+          <h3 id="config-modal-title" class="text-lg font-extrabold text-slate-900 mt-0.5">
+            Link de Compra, Preço, E-mail e Planilha
+          </h3>
+        </div>
+        <button
+          type="button"
+          id="btn-close-config-modal"
+          aria-label="Fechar modal"
+          class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="modal-config-form" class="space-y-4">
+        <div>
+          <label for="modal-checkout-url" class="block text-xs font-bold text-slate-700 mb-1">
+            Link de Compra (opcional)
+          </label>
+          <input
+            type="text"
+            id="modal-checkout-url"
+            placeholder="https://pay.sua-plataforma.com/..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="modal-price" class="block text-xs font-bold text-slate-700 mb-1">
+              Preço (em R$)
+            </label>
+            <input
+              type="text"
+              id="modal-price"
+              placeholder="R$ 19,90"
+              required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label for="modal-email" class="block text-xs font-bold text-slate-700 mb-1">
+              E-mail de Contato
+            </label>
+            <input
+              type="email"
+              id="modal-email"
+              placeholder="saldasvariedades@gmail.com"
+              required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="modal-sheet-url" class="block text-xs font-bold text-slate-700 mb-1">
+            Link da Planilha (Cópia)
+          </label>
+          <input
+            type="text"
+            id="modal-sheet-url"
+            placeholder="https://docs.google.com/spreadsheets/d/.../copy"
+            required
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            id="btn-cancel-config-modal"
+            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer"
+          >
+            Salvar no Navegador
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Script Principal: Configuração em localStorage/URL, Modal, Reserva e Simulador das 5 Abas -->
   <script>
     (function () {
-      const STORAGE_KEY = 'raio_x_financeiro_v2_config';
+      const STORAGE_KEY = 'raio_x_financeiro_v4_config';
+      const DEFAULT_SHEET_COPY_URL = 'https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/copy';
+      const DEFAULT_SHEET_EDIT_URL = 'https://docs.google.com/spreadsheets/d/1KMcWJ35QNOlqP_Y-i1U5n6-tzR7aj3fnkLQE74xZcPA/edit';
+
       const DEFAULT_CONFIG = {
         checkoutUrl: '',
-        price: 'R$ 47,00',
-        email: 'saldasvariedades@gmail.com'
+        price: 'R$ 19,90',
+        email: 'saldasvariedades@gmail.com',
+        sheetUrl: DEFAULT_SHEET_COPY_URL
       };
 
+      const MONTHS = [
+        { num: '01', label: 'Jan/2026', goal: 15000 },
+        { num: '02', label: 'Fev/2026', goal: 16000 },
+        { num: '03', label: 'Mar/2026', goal: 18000 },
+        { num: '04', label: 'Abr/2026', goal: 19000 },
+        { num: '05', label: 'Mai/2026', goal: 21000 },
+        { num: '06', label: 'Jun/2026', goal: 22000 },
+        { num: '07', label: 'Jul/2026', goal: 24000 },
+        { num: '08', label: 'Ago/2026', goal: 25000 },
+        { num: '09', label: 'Set/2026', goal: 27000 },
+        { num: '10', label: 'Out/2026', goal: 29000 },
+        { num: '11', label: 'Nov/2026', goal: 32000 },
+        { num: '12', label: 'Dez/2026', goal: 35000 }
+      ];
+
+      const RECIPE_CATEGORIES = [
+        'Venda de Produtos',
+        'Prestação de Serviços',
+        'Consultoria / Recorrência'
+      ];
+
+      const EXPENSE_CATEGORIES = [
+        'Fornecedores',
+        'Pró-Labore',
+        'Aluguel e Contas',
+        'Marketing e Tráfego',
+        'Impostos e Taxas'
+      ];
+
+      // 24 lançamentos de exemplo em 2026
+      const INITIAL_TRANSACTIONS = [
+        { id: 1, date: '2026-01-08', type: 'Entrada', category: 'Venda de Produtos', desc: 'Venda de Produtos — Lote Inicial', amount: 8500 },
+        { id: 2, date: '2026-01-12', type: 'Saída', category: 'Fornecedores', desc: 'Fornecedores — Reposição Estoque', amount: 2800 },
+        { id: 3, date: '2026-01-20', type: 'Entrada', category: 'Prestação de Serviços', desc: 'Prestação de Serviços — Projeto Jan', amount: 5200 },
+        { id: 4, date: '2026-01-28', type: 'Saída', category: 'Pró-Labore', desc: 'Pró-Labore — Retirada Sócio', amount: 3500 },
+
+        { id: 5, date: '2026-02-06', type: 'Entrada', category: 'Prestação de Serviços', desc: 'Prestação de Serviços — Pacote Fev', amount: 9200 },
+        { id: 6, date: '2026-02-11', type: 'Saída', category: 'Fornecedores', desc: 'Fornecedores — Mercadorias Fev', amount: 3100 },
+        { id: 7, date: '2026-02-19', type: 'Entrada', category: 'Venda de Produtos', desc: 'Venda de Produtos — Loja Virtual', amount: 6400 },
+        { id: 8, date: '2026-02-27', type: 'Saída', category: 'Pró-Labore', desc: 'Pró-Labore — Retirada Sócio', amount: 3500 },
+
+        { id: 9, date: '2026-03-05', type: 'Entrada', category: 'Venda de Produtos', desc: 'Venda de Produtos — Campanha Março', amount: 10500 },
+        { id: 10, date: '2026-03-14', type: 'Saída', category: 'Fornecedores', desc: 'Fornecedores — Insumos Março', amount: 3600 },
+        { id: 11, date: '2026-03-21', type: 'Entrada', category: 'Consultoria / Recorrência', desc: 'Consultoria / Recorrência — Clientes', amount: 6800 },
+        { id: 12, date: '2026-03-30', type: 'Saída', category: 'Aluguel e Contas', desc: 'Aluguel e Contas — Sede e Internet', amount: 2200 },
+
+        { id: 13, date: '2026-04-07', type: 'Entrada', category: 'Prestação de Serviços', desc: 'Prestação de Serviços — Abril', amount: 11200 },
+        { id: 14, date: '2026-04-15', type: 'Saída', category: 'Marketing e Tráfego', desc: 'Marketing e Tráfego — Divulgação', amount: 1900 },
+        { id: 15, date: '2026-04-22', type: 'Entrada', category: 'Venda de Produtos', desc: 'Venda de Produtos — Pedidos Abril', amount: 7400 },
+        { id: 16, date: '2026-04-29', type: 'Saída', category: 'Pró-Labore', desc: 'Pró-Labore — Retirada Sócio', amount: 3500 },
+
+        { id: 17, date: '2026-05-09', type: 'Entrada', category: 'Venda de Produtos', desc: 'Venda de Produtos — Especial Maio', amount: 12800 },
+        { id: 18, date: '2026-05-16', type: 'Saída', category: 'Fornecedores', desc: 'Fornecedores — Compra Maio', amount: 4200 },
+        { id: 19, date: '2026-05-24', type: 'Entrada', category: 'Consultoria / Recorrência', desc: 'Consultoria / Recorrência — Maio', amount: 7900 },
+        { id: 20, date: '2026-05-31', type: 'Saída', category: 'Impostos e Taxas', desc: 'Impostos e Taxas — Guia Mensal', amount: 1850 },
+
+        { id: 21, date: '2026-06-08', type: 'Entrada', category: 'Prestação de Serviços', desc: 'Prestação de Serviços — Junho', amount: 12400 },
+        { id: 22, date: '2026-06-14', type: 'Saída', category: 'Fornecedores', desc: 'Fornecedores — Estoque Junho', amount: 3900 },
+        { id: 23, date: '2026-06-22', type: 'Entrada', category: 'Venda de Produtos', desc: 'Venda de Produtos — Vendas Junho', amount: 9100 },
+        { id: 24, date: '2026-06-29', type: 'Saída', category: 'Pró-Labore', desc: 'Pró-Labore — Retirada Sócio', amount: 3500 }
+      ];
+
+      // Referências de formulário de seção e modal
       const form = document.getElementById('quick-config-form');
       const inputCheckoutUrl = document.getElementById('input-checkout-url');
       const inputPrice = document.getElementById('input-price');
       const inputEmail = document.getElementById('input-email');
+      const inputSheetUrl = document.getElementById('input-sheet-url');
       const btnCopyShareUrl = document.getElementById('btn-copy-share-url');
       const btnResetDefaults = document.getElementById('btn-reset-defaults');
       const feedbackEl = document.getElementById('config-feedback');
+
+      const configModal = document.getElementById('config-modal');
+      const modalForm = document.getElementById('modal-config-form');
+      const modalCheckoutUrl = document.getElementById('modal-checkout-url');
+      const modalPrice = document.getElementById('modal-price');
+      const modalEmail = document.getElementById('modal-email');
+      const modalSheetUrl = document.getElementById('modal-sheet-url');
+      const btnCloseConfigModal = document.getElementById('btn-close-config-modal');
+      const btnCancelConfigModal = document.getElementById('btn-cancel-config-modal');
+      const openConfigModalTriggers = document.querySelectorAll('[data-open-config-modal]');
 
       const statusDot = document.getElementById('status-dot');
       const topStatusText = document.getElementById('top-status-text');
       const ctaModeCaption = document.getElementById('cta-mode-caption');
       const reservationStatusCopy = document.getElementById('reservation-status-copy');
       const buyLinks = document.querySelectorAll('[data-buy-link]');
+      const sheetCopyLinks = document.querySelectorAll('[data-sheet-copy-link]');
+      const btnOpenViewLink = document.getElementById('btn-open-view-link');
+      const btnOpenEditLink = document.getElementById('btn-open-edit-link');
       const mainCtaButton = document.getElementById('main-cta-button');
       const priceDisplays = document.querySelectorAll('[data-price-display]');
       const emailSpans = document.querySelectorAll('[data-contact-email]');
       const emailLinks = document.querySelectorAll('[data-contact-email-link]');
       const footerYearEl = document.getElementById('footer-year');
 
+      // Referências do simulador das 5 abas e iframe opcional
+      const tabButtons = document.querySelectorAll('[data-sheet-tab]');
+      const tabPanels = document.querySelectorAll('[data-tab-panel]');
+      const jumpTabButtons = document.querySelectorAll('[data-jump-tab]');
+      const simAddTxForm = document.getElementById('sim-add-tx-form');
+      const simTxType = document.getElementById('sim-tx-type');
+      const simTxCategory = document.getElementById('sim-tx-category');
+      const simTxDate = document.getElementById('sim-tx-date');
+      const simTxDesc = document.getElementById('sim-tx-desc');
+      const simTxAmount = document.getElementById('sim-tx-amount');
+      const simTxTbody = document.getElementById('sim-tx-tbody');
+      const simTxCount = document.getElementById('sim-tx-count');
+      const simGoalsTbody = document.getElementById('sim-goals-tbody');
+      const simDreTbody = document.getElementById('sim-dre-tbody');
+      const simDreTfoot = document.getElementById('sim-dre-tfoot');
+      const inputEmbedUrl = document.getElementById('input-embed-url');
+      const btnLoadEmbed = document.getElementById('btn-load-embed');
+      const btnClearEmbed = document.getElementById('btn-clear-embed');
+      const optionalEmbedContainer = document.getElementById('optional-embed-container');
+      const optionalSheetIframe = document.getElementById('optional-sheet-iframe');
+
+      let simTransactions = INITIAL_TRANSACTIONS.map((item) => ({ ...item }));
+      let simGoals = MONTHS.map((m) => m.goal);
+      let nextTxId = 25;
+      let chartsInstance = {};
+
       if (footerYearEl) {
         footerYearEl.textContent = String(new Date().getFullYear());
+      }
+
+      // Formata valor em Reais (R$)
+      function formatBRL(value) {
+        const num = Number(value) || 0;
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       }
 
       // Valida URL HTTP/HTTPS
@@ -607,13 +1289,13 @@
         }
       }
 
-      // Valida formato básico de e-mail
+      // Valida e-mail
       function isValidEmail(value) {
         const trimmed = (value || '').trim();
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
       }
 
-      // Formata preço exibido em R$
+      // Padroniza exibição do preço em R$
       function formatPrice(rawPrice) {
         const cleaned = (rawPrice || '').trim();
         if (!cleaned) return DEFAULT_CONFIG.price;
@@ -632,7 +1314,8 @@
           return {
             checkoutUrl: isValidHttpUrl(parsed.checkoutUrl) ? parsed.checkoutUrl.trim() : '',
             price: formatPrice(parsed.price || DEFAULT_CONFIG.price),
-            email: isValidEmail(parsed.email) ? parsed.email.trim() : DEFAULT_CONFIG.email
+            email: isValidEmail(parsed.email) ? parsed.email.trim() : DEFAULT_CONFIG.email,
+            sheetUrl: isValidHttpUrl(parsed.sheetUrl) ? parsed.sheetUrl.trim() : DEFAULT_SHEET_COPY_URL
           };
         } catch (_e) {
           return { ...DEFAULT_CONFIG };
@@ -644,11 +1327,11 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
         } catch (_e) {
-          // Ignora erro caso localStorage esteja bloqueado no navegador
+          // Ignora caso localStorage esteja indisponível
         }
       }
 
-      // Aplica parâmetros passados na URL (?checkout=...&preco=...&email=...) sobre a configuração base
+      // Resolve configuração combinando localStorage e parâmetros da URL
       function resolveActiveConfig() {
         const base = readStorageConfig();
         const params = new URLSearchParams(window.location.search);
@@ -656,24 +1339,21 @@
         const paramCheckout = params.get('checkout');
         const paramPreco = params.get('preco');
         const paramEmail = params.get('email');
-
-        const hasCheckoutParam = paramCheckout !== null;
-        const resolvedCheckout = hasCheckoutParam
-          ? (isValidHttpUrl(paramCheckout) ? paramCheckout.trim() : '')
-          : base.checkoutUrl;
-
-        const resolvedPrice = paramPreco && paramPreco.trim()
-          ? formatPrice(paramPreco)
-          : base.price;
-
-        const resolvedEmail = paramEmail && isValidEmail(paramEmail)
-          ? paramEmail.trim()
-          : base.email;
+        const paramPlanilha = params.get('planilha');
 
         return {
-          checkoutUrl: resolvedCheckout,
-          price: resolvedPrice,
-          email: resolvedEmail
+          checkoutUrl: paramCheckout !== null
+            ? (isValidHttpUrl(paramCheckout) ? paramCheckout.trim() : '')
+            : base.checkoutUrl,
+          price: paramPreco && paramPreco.trim()
+            ? formatPrice(paramPreco)
+            : base.price,
+          email: paramEmail && isValidEmail(paramEmail)
+            ? paramEmail.trim()
+            : base.email,
+          sheetUrl: paramPlanilha && isValidHttpUrl(paramPlanilha)
+            ? paramPlanilha.trim()
+            : base.sheetUrl
         };
       }
 
@@ -681,6 +1361,7 @@
       function applyConfig(cfg) {
         const hasExternalCheckout = isValidHttpUrl(cfg.checkoutUrl);
         const targetHref = hasExternalCheckout ? cfg.checkoutUrl : '#secao-reserva-checkout';
+        const effectiveSheetUrl = isValidHttpUrl(cfg.sheetUrl) ? cfg.sheetUrl : DEFAULT_SHEET_COPY_URL;
 
         priceDisplays.forEach((el) => {
           el.textContent = cfg.price;
@@ -696,6 +1377,17 @@
           const queryPart = queryIdx >= 0 ? currentHref.slice(queryIdx) : '';
           link.setAttribute('href', 'mailto:' + cfg.email + queryPart);
         });
+
+        sheetCopyLinks.forEach((link) => {
+          link.setAttribute('href', effectiveSheetUrl);
+        });
+
+        if (btnOpenViewLink) {
+          btnOpenViewLink.setAttribute('href', DEFAULT_SHEET_EDIT_URL);
+        }
+        if (btnOpenEditLink) {
+          btnOpenEditLink.setAttribute('href', DEFAULT_SHEET_EDIT_URL);
+        }
 
         buyLinks.forEach((link) => {
           link.setAttribute('href', targetHref);
@@ -752,9 +1444,24 @@
         if (inputEmail && document.activeElement !== inputEmail) {
           inputEmail.value = cfg.email;
         }
+        if (inputSheetUrl && document.activeElement !== inputSheetUrl) {
+          inputSheetUrl.value = effectiveSheetUrl;
+        }
+
+        if (modalCheckoutUrl && document.activeElement !== modalCheckoutUrl) {
+          modalCheckoutUrl.value = cfg.checkoutUrl;
+        }
+        if (modalPrice && document.activeElement !== modalPrice) {
+          modalPrice.value = cfg.price;
+        }
+        if (modalEmail && document.activeElement !== modalEmail) {
+          modalEmail.value = cfg.email;
+        }
+        if (modalSheetUrl && document.activeElement !== modalSheetUrl) {
+          modalSheetUrl.value = effectiveSheetUrl;
+        }
       }
 
-      // Escapa caracteres básicos para injeção segura em HTML
       function escapeHtml(str) {
         return String(str)
           .replace(/&/g, '&amp;')
@@ -763,7 +1470,6 @@
           .replace(/"/g, '&quot;');
       }
 
-      // Exibe mensagem de feedback sem usar alert()
       function showFeedback(message, isError) {
         if (!feedbackEl) return;
         feedbackEl.textContent = message;
@@ -784,7 +1490,6 @@
         }
       }
 
-      // Monta URL da página atual com parâmetros de consulta
       function buildShareableUrl(cfg) {
         const baseUrl = window.location.origin && window.location.origin !== 'null'
           ? window.location.origin + window.location.pathname
@@ -796,11 +1501,13 @@
         }
         params.set('preco', cfg.price);
         params.set('email', cfg.email);
+        if (isValidHttpUrl(cfg.sheetUrl)) {
+          params.set('planilha', cfg.sheetUrl);
+        }
 
         return baseUrl + '?' + params.toString();
       }
 
-      // Copia texto para a área de transferência com fallback para iFrame
       function copyTextToClipboard(text) {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           navigator.clipboard.writeText(text).then(
@@ -833,71 +1540,525 @@
         }
       }
 
-      // Evento de envio do formulário rápido
-      if (form) {
-        form.addEventListener('submit', (event) => {
-          event.preventDefault();
+      // Controle do modal de configuração
+      function openConfigModal() {
+        const active = resolveActiveConfig();
+        if (modalCheckoutUrl) modalCheckoutUrl.value = active.checkoutUrl;
+        if (modalPrice) modalPrice.value = active.price;
+        if (modalEmail) modalEmail.value = active.email;
+        if (modalSheetUrl) modalSheetUrl.value = active.sheetUrl;
+        if (configModal) {
+          configModal.classList.remove('hidden');
+          configModal.classList.add('flex');
+        }
+      }
 
-          const rawUrl = (inputCheckoutUrl ? inputCheckoutUrl.value : '').trim();
-          const rawPrice = (inputPrice ? inputPrice.value : '').trim();
-          const rawEmail = (inputEmail ? inputEmail.value : '').trim();
+      function closeConfigModal() {
+        if (configModal) {
+          configModal.classList.add('hidden');
+          configModal.classList.remove('flex');
+        }
+      }
 
-          if (rawUrl && !isValidHttpUrl(rawUrl)) {
-            showFeedback(
-              'Informe um link de compra válido começando com https:// ou http://, ou deixe o campo em branco.',
-              true
-            );
-            return;
-          }
+      openConfigModalTriggers.forEach((btn) => {
+        btn.addEventListener('click', openConfigModal);
+      });
 
-          if (!rawPrice) {
-            showFeedback('Informe o preço em R$ para exibição na página.', true);
-            return;
-          }
+      if (btnCloseConfigModal) {
+        btnCloseConfigModal.addEventListener('click', closeConfigModal);
+      }
 
-          if (!isValidEmail(rawEmail)) {
-            showFeedback('Informe um endereço de e-mail de contato válido.', true);
-            return;
-          }
+      if (btnCancelConfigModal) {
+        btnCancelConfigModal.addEventListener('click', closeConfigModal);
+      }
 
-          const updated = {
-            checkoutUrl: rawUrl,
-            price: formatPrice(rawPrice),
-            email: rawEmail
-          };
-
-          writeStorageConfig(updated);
-
-          // Limpa parâmetros antigos da URL se o usuário salvou explicitamente pelo painel
-          if (window.location.search && window.history && typeof window.history.replaceState === 'function') {
-            const cleanPath = window.location.pathname || 'index.html';
-            window.history.replaceState({}, '', cleanPath);
-          }
-
-          applyConfig(updated);
-          showFeedback(
-            updated.checkoutUrl
-              ? 'Configurações salvas! Os botões agora apontam para o link de checkout.'
-              : 'Configurações salvas! Modo pré-lançamento mantido com seção de reserva ativa.',
-            false
-          );
+      if (configModal) {
+        configModal.addEventListener('click', (e) => {
+          if (e.target === configModal) closeConfigModal();
         });
       }
 
-      // Botão para copiar URL com parâmetros
+      // Alterna entre as 5 abas do simulador
+      function activateSheetTab(tabName) {
+        tabButtons.forEach((btn) => {
+          const active = btn.getAttribute('data-sheet-tab') === tabName;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          if (active) {
+            btn.className = 'sheet-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-emerald-800 border-t border-x border-slate-200 cursor-pointer';
+          } else {
+            btn.className = 'sheet-tab-btn px-3.5 py-2 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 cursor-pointer';
+          }
+        });
+
+        tabPanels.forEach((panel) => {
+          const isTarget = panel.id === 'tab-panel-' + tabName;
+          panel.classList.toggle('hidden', !isTarget);
+        });
+
+        if (tabName === 'dashboard') {
+          renderCharts();
+        }
+      }
+
+      // Popula categorias no select de acordo com o Tipo (Entrada/Saída)
+      function populateCategorySelect() {
+        if (!simTxType || !simTxCategory) return;
+        const list = simTxType.value === 'Entrada' ? RECIPE_CATEGORIES : EXPENSE_CATEGORIES;
+        simTxCategory.innerHTML = list
+          .map((cat) => '<option value="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</option>')
+          .join('');
+      }
+
+      // Calcula consolidado mensal (equivale ao SOMASES por mês e tipo)
+      function computeMonthlySummary() {
+        return MONTHS.map((m, idx) => {
+          let rev = 0;
+          let exp = 0;
+
+          simTransactions.forEach((tx) => {
+            const parts = String(tx.date || '').split('-');
+            const txMonth = parts.length >= 2 ? parts[1] : '01';
+            if (txMonth === m.num) {
+              if (tx.type === 'Entrada') {
+                rev += Number(tx.amount) || 0;
+              } else {
+                exp += Number(tx.amount) || 0;
+              }
+            }
+          });
+
+          const goal = Number(simGoals[idx]) || 0;
+          const net = rev - exp;
+          const diffGoal = rev - goal;
+          const pctGoal = goal > 0 ? (rev / goal) * 100 : 0;
+
+          return {
+            monthNum: m.num,
+            label: m.label,
+            rev,
+            exp,
+            net,
+            goal,
+            diffGoal,
+            pctGoal
+          };
+        });
+      }
+
+      // Renderiza listas de categorias e tabela de metas na Aba 2
+      function renderConfigAndGoals(summary) {
+        const recipeListEl = document.getElementById('sim-recipe-categories');
+        const expenseListEl = document.getElementById('sim-expense-categories');
+
+        if (recipeListEl) {
+          recipeListEl.innerHTML = RECIPE_CATEGORIES
+            .map((c) => '<li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>' + escapeHtml(c) + '</span></li>')
+            .join('');
+        }
+
+        if (expenseListEl) {
+          expenseListEl.innerHTML = EXPENSE_CATEGORIES
+            .map((c) => '<li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-600"></span><span>' + escapeHtml(c) + '</span></li>')
+            .join('');
+        }
+
+        if (simGoalsTbody) {
+          simGoalsTbody.innerHTML = summary
+            .map((row, idx) => {
+              return (
+                '<tr class="hover:bg-slate-50">' +
+                  '<td class="py-2 px-3 font-semibold text-slate-900">' + escapeHtml(row.label) + '</td>' +
+                  '<td class="py-2 px-3">' +
+                    '<input type="number" step="500" min="0" data-goal-idx="' + idx + '" value="' + row.goal + '" class="sim-goal-input w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs sm:text-sm font-semibold text-slate-900" />' +
+                  '</td>' +
+                  '<td class="py-2 px-3 font-semibold text-emerald-700">' + formatBRL(row.rev) + '</td>' +
+                  '<td class="py-2 px-3 font-semibold text-slate-800">' + row.pctGoal.toFixed(1).replace('.', ',') + '%</td>' +
+                '</tr>'
+              );
+            })
+            .join('');
+
+          simGoalsTbody.querySelectorAll('.sim-goal-input').forEach((input) => {
+            input.addEventListener('change', () => {
+              const idx = Number(input.getAttribute('data-goal-idx'));
+              const val = Math.max(0, Number(input.value) || 0);
+              simGoals[idx] = val;
+              refreshSimulation();
+            });
+          });
+        }
+      }
+
+      // Renderiza tabela de lançamentos na Aba 3
+      function renderTransactions() {
+        if (simTxCount) {
+          simTxCount.textContent = String(simTransactions.length);
+        }
+        if (!simTxTbody) return;
+
+        simTxTbody.innerHTML = simTransactions
+          .map((tx, idx) => {
+            const parts = String(tx.date || '').split('-');
+            const monthLabel = parts.length >= 2 ? parts[1] + '/2026' : '01/2026';
+            const isEntrada = tx.type === 'Entrada';
+            const badgeClass = isEntrada
+              ? 'bg-emerald-100 text-emerald-800'
+              : 'bg-rose-100 text-rose-800';
+            const amountClass = isEntrada ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold';
+
+            return (
+              '<tr class="hover:bg-slate-50">' +
+                '<td class="py-2 px-3 text-slate-500">' + (idx + 1) + '</td>' +
+                '<td class="py-2 px-3 whitespace-nowrap text-slate-700">' + escapeHtml(tx.date) + '</td>' +
+                '<td class="py-2 px-3 whitespace-nowrap text-slate-600">' + escapeHtml(monthLabel) + '</td>' +
+                '<td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold ' + badgeClass + '">' + escapeHtml(tx.type) + '</span></td>' +
+                '<td class="py-2 px-3 text-slate-800 font-medium">' + escapeHtml(tx.category) + '</td>' +
+                '<td class="py-2 px-3 text-slate-700">' + escapeHtml(tx.desc) + '</td>' +
+                '<td class="py-2 px-3 text-right whitespace-nowrap ' + amountClass + '">' + formatBRL(tx.amount) + '</td>' +
+                '<td class="py-2 px-3 text-center">' +
+                  '<button type="button" data-delete-tx="' + tx.id + '" class="text-xs text-rose-600 hover:text-rose-800 font-semibold underline cursor-pointer">Excluir</button>' +
+                '</td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+
+        simTxTbody.querySelectorAll('[data-delete-tx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idNum = Number(btn.getAttribute('data-delete-tx'));
+            simTransactions = simTransactions.filter((t) => t.id !== idNum);
+            refreshSimulation();
+          });
+        });
+      }
+
+      // Renderiza DRE mensal na Aba 4
+      function renderDRE(summary) {
+        if (!simDreTbody || !simDreTfoot) return;
+
+        let totalRev = 0;
+        let totalExp = 0;
+        let totalNet = 0;
+        let totalGoal = 0;
+        let totalDiff = 0;
+
+        simDreTbody.innerHTML = summary
+          .map((row) => {
+            totalRev += row.rev;
+            totalExp += row.exp;
+            totalNet += row.net;
+            totalGoal += row.goal;
+            totalDiff += row.diffGoal;
+
+            const netColor = row.net >= 0 ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold';
+            const diffColor = row.diffGoal >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold';
+
+            return (
+              '<tr class="hover:bg-slate-50">' +
+                '<td class="py-2 px-3 font-semibold text-slate-900">' + escapeHtml(row.label) + '</td>' +
+                '<td class="py-2 px-3 text-right text-emerald-700 font-semibold">' + formatBRL(row.rev) + '</td>' +
+                '<td class="py-2 px-3 text-right text-rose-700 font-semibold">' + formatBRL(row.exp) + '</td>' +
+                '<td class="py-2 px-3 text-right ' + netColor + '">' + formatBRL(row.net) + '</td>' +
+                '<td class="py-2 px-3 text-right text-slate-700">' + formatBRL(row.goal) + '</td>' +
+                '<td class="py-2 px-3 text-right ' + diffColor + '">' + formatBRL(row.diffGoal) + '</td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+
+        const totalNetColor = totalNet >= 0 ? 'text-emerald-800' : 'text-rose-800';
+        const totalDiffColor = totalDiff >= 0 ? 'text-emerald-800' : 'text-rose-800';
+
+        simDreTfoot.innerHTML =
+          '<tr>' +
+            '<td class="py-2.5 px-3">Total Anual</td>' +
+            '<td class="py-2.5 px-3 text-right text-emerald-800">' + formatBRL(totalRev) + '</td>' +
+            '<td class="py-2.5 px-3 text-right text-rose-800">' + formatBRL(totalExp) + '</td>' +
+            '<td class="py-2.5 px-3 text-right ' + totalNetColor + '">' + formatBRL(totalNet) + '</td>' +
+            '<td class="py-2.5 px-3 text-right">' + formatBRL(totalGoal) + '</td>' +
+            '<td class="py-2.5 px-3 text-right ' + totalDiffColor + '">' + formatBRL(totalDiff) + '</td>' +
+          '</tr>';
+      }
+
+      // Atualiza os 5 KPIs da Aba 5
+      function renderKPIs(summary) {
+        const totalRev = summary.reduce((acc, r) => acc + r.rev, 0);
+        const totalExp = summary.reduce((acc, r) => acc + r.exp, 0);
+        const netResult = totalRev - totalExp;
+        const marginPct = totalRev > 0 ? (netResult / totalRev) * 100 : 0;
+
+        const entries = simTransactions.filter((t) => t.type === 'Entrada');
+        const avgTicket = entries.length > 0 ? totalRev / entries.length : 0;
+
+        const elRev = document.getElementById('kpi-receitas');
+        const elExp = document.getElementById('kpi-despesas');
+        const elRes = document.getElementById('kpi-resultado');
+        const elMar = document.getElementById('kpi-margem');
+        const elTic = document.getElementById('kpi-ticket');
+
+        if (elRev) elRev.textContent = formatBRL(totalRev);
+        if (elExp) elExp.textContent = formatBRL(totalExp);
+        if (elRes) {
+          elRes.textContent = formatBRL(netResult);
+          elRes.className = 'text-lg sm:text-xl font-extrabold mt-1 ' + (netResult >= 0 ? 'text-emerald-700' : 'text-rose-700');
+        }
+        if (elMar) elMar.textContent = marginPct.toFixed(1).replace('.', ',') + '%';
+        if (elTic) elTic.textContent = formatBRL(avgTicket);
+      }
+
+      // Renderiza ou atualiza os 4 gráficos do Dashboard Executivo
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        const summary = computeMonthlySummary();
+        const labels = summary.map((r) => r.label);
+        const revs = summary.map((r) => r.rev);
+        const exps = summary.map((r) => r.exp);
+        const goals = summary.map((r) => r.goal);
+        const nets = summary.map((r) => r.net);
+
+        const expByCat = EXPENSE_CATEGORIES.map((cat) => {
+          return simTransactions
+            .filter((t) => t.type === 'Saída' && t.category === cat)
+            .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+        });
+
+        const c1 = document.getElementById('chart-rev-exp');
+        const c2 = document.getElementById('chart-goal-rev');
+        const c3 = document.getElementById('chart-net-result');
+        const c4 = document.getElementById('chart-exp-cat');
+
+        if (c1) {
+          if (chartsInstance.revExp) chartsInstance.revExp.destroy();
+          chartsInstance.revExp = new Chart(c1.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Receitas (R$)', data: revs, backgroundColor: '#059669' },
+                { label: 'Despesas (R$)', data: exps, backgroundColor: '#e11d48' }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+          });
+        }
+
+        if (c2) {
+          if (chartsInstance.goalRev) chartsInstance.goalRev.destroy();
+          chartsInstance.goalRev = new Chart(c2.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Meta Mensal (R$)', data: goals, borderColor: '#0f172a', backgroundColor: '#0f172a', tension: 0.25 },
+                { label: 'Receitas (R$)', data: revs, borderColor: '#059669', backgroundColor: '#059669', tension: 0.25 }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+          });
+        }
+
+        if (c3) {
+          if (chartsInstance.netResult) chartsInstance.netResult.destroy();
+          chartsInstance.netResult = new Chart(c3.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'Resultado Líquido (R$)',
+                  data: nets,
+                  backgroundColor: nets.map((v) => (v >= 0 ? '#10b981' : '#f43f5e'))
+                }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+          });
+        }
+
+        if (c4) {
+          if (chartsInstance.expCat) chartsInstance.expCat.destroy();
+          chartsInstance.expCat = new Chart(c4.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: EXPENSE_CATEGORIES,
+              datasets: [
+                {
+                  data: expByCat,
+                  backgroundColor: ['#e11d48', '#f59e0b', '#3b82f6', '#8b5cf6', '#64748b']
+                }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+          });
+        }
+      }
+
+      // Recalcula todas as visões do simulador
+      function refreshSimulation() {
+        const summary = computeMonthlySummary();
+        renderTransactions();
+        renderConfigAndGoals(summary);
+        renderDRE(summary);
+        renderKPIs(summary);
+
+        const dashboardPanel = document.getElementById('tab-panel-dashboard');
+        if (dashboardPanel && !dashboardPanel.classList.contains('hidden')) {
+          renderCharts();
+        }
+      }
+
+      // Eventos das abas da prévia
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tabName = btn.getAttribute('data-sheet-tab');
+          if (tabName) activateSheetTab(tabName);
+        });
+      });
+
+      jumpTabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-jump-tab');
+          if (target) activateSheetTab(target);
+        });
+      });
+
+      if (simTxType) {
+        simTxType.addEventListener('change', populateCategorySelect);
+      }
+
+      if (simAddTxForm) {
+        simAddTxForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const dateVal = simTxDate ? simTxDate.value : '2026-06-15';
+          const typeVal = simTxType ? simTxType.value : 'Entrada';
+          const catVal = simTxCategory ? simTxCategory.value : RECIPE_CATEGORIES[0];
+          const descVal = simTxDesc ? simTxDesc.value.trim() : '';
+          const amtVal = simTxAmount ? Number(simTxAmount.value) : 0;
+
+          if (!descVal || !(amtVal > 0)) return;
+
+          simTransactions.unshift({
+            id: nextTxId++,
+            date: dateVal || '2026-06-15',
+            type: typeVal,
+            category: catVal,
+            desc: descVal,
+            amount: amtVal
+          });
+
+          if (simTxDesc) simTxDesc.value = '';
+          if (simTxAmount) simTxAmount.value = '';
+          refreshSimulation();
+        });
+      }
+
+      // Incorporação opcional via iframe
+      if (btnLoadEmbed && inputEmbedUrl && optionalEmbedContainer && optionalSheetIframe) {
+        btnLoadEmbed.addEventListener('click', () => {
+          const rawEmbed = (inputEmbedUrl.value || '').trim();
+          if (!isValidHttpUrl(rawEmbed)) {
+            showFeedback('Informe uma URL HTTP/HTTPS válida para tentar carregar o iframe externo.', true);
+            return;
+          }
+          optionalSheetIframe.setAttribute('src', rawEmbed);
+          optionalEmbedContainer.classList.remove('hidden');
+        });
+      }
+
+      if (btnClearEmbed && optionalEmbedContainer && optionalSheetIframe) {
+        btnClearEmbed.addEventListener('click', () => {
+          optionalSheetIframe.setAttribute('src', '');
+          optionalEmbedContainer.classList.add('hidden');
+        });
+      }
+
+      function saveConfigurationValues(rawUrl, rawPrice, rawEmail, rawSheet) {
+        if (rawUrl && !isValidHttpUrl(rawUrl)) {
+          showFeedback(
+            'Informe um link de compra válido começando com https:// ou http://, ou deixe o campo em branco.',
+            true
+          );
+          return false;
+        }
+
+        if (!rawPrice) {
+          showFeedback('Informe o preço em R$ para exibição na página.', true);
+          return false;
+        }
+
+        if (!isValidEmail(rawEmail)) {
+          showFeedback('Informe um endereço de e-mail de contato válido.', true);
+          return false;
+        }
+
+        if (!isValidHttpUrl(rawSheet)) {
+          showFeedback('Informe um link válido da planilha começando com https:// ou http://.', true);
+          return false;
+        }
+
+        const updated = {
+          checkoutUrl: rawUrl,
+          price: formatPrice(rawPrice),
+          email: rawEmail,
+          sheetUrl: rawSheet
+        };
+
+        writeStorageConfig(updated);
+
+        if (window.location.search && window.history && typeof window.history.replaceState === 'function') {
+          const cleanPath = window.location.pathname || 'index.html';
+          window.history.replaceState({}, '', cleanPath);
+        }
+
+        applyConfig(updated);
+        showFeedback(
+          updated.checkoutUrl
+            ? 'Configurações salvas! Checkout e link da planilha atualizados.'
+            : 'Configurações salvas! Modo pré-lançamento ativo e link da planilha atualizado.',
+          false
+        );
+        return true;
+      }
+
+      // Envio do formulário da seção
+      if (form) {
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const rawUrl = (inputCheckoutUrl ? inputCheckoutUrl.value : '').trim();
+          const rawPrice = (inputPrice ? inputPrice.value : '').trim();
+          const rawEmail = (inputEmail ? inputEmail.value : '').trim();
+          const rawSheet = (inputSheetUrl ? inputSheetUrl.value : '').trim();
+          saveConfigurationValues(rawUrl, rawPrice, rawEmail, rawSheet);
+        });
+      }
+
+      // Envio do formulário do modal
+      if (modalForm) {
+        modalForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const rawUrl = (modalCheckoutUrl ? modalCheckoutUrl.value : '').trim();
+          const rawPrice = (modalPrice ? modalPrice.value : '').trim();
+          const rawEmail = (modalEmail ? modalEmail.value : '').trim();
+          const rawSheet = (modalSheetUrl ? modalSheetUrl.value : '').trim();
+          if (saveConfigurationValues(rawUrl, rawPrice, rawEmail, rawSheet)) {
+            closeConfigModal();
+          }
+        });
+      }
+
       if (btnCopyShareUrl) {
         btnCopyShareUrl.addEventListener('click', () => {
           const currentFormCfg = {
             checkoutUrl: isValidHttpUrl(inputCheckoutUrl.value) ? inputCheckoutUrl.value.trim() : '',
             price: formatPrice(inputPrice.value || DEFAULT_CONFIG.price),
-            email: isValidEmail(inputEmail.value) ? inputEmail.value.trim() : DEFAULT_CONFIG.email
+            email: isValidEmail(inputEmail.value) ? inputEmail.value.trim() : DEFAULT_CONFIG.email,
+            sheetUrl: isValidHttpUrl(inputSheetUrl.value) ? inputSheetUrl.value.trim() : DEFAULT_SHEET_COPY_URL
           };
           const shareUrl = buildShareableUrl(currentFormCfg);
           copyTextToClipboard(shareUrl);
         });
       }
 
-      // Botão para restaurar valores padrão
       if (btnResetDefaults) {
         btnResetDefaults.addEventListener('click', () => {
           writeStorageConfig({ ...DEFAULT_CONFIG });
@@ -911,6 +2072,8 @@
       }
 
       // Inicialização
+      populateCategorySelect();
+      refreshSimulation();
       applyConfig(resolveActiveConfig());
     })();
   </script>
